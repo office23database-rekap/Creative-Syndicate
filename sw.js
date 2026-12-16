@@ -1,5 +1,5 @@
 // Naikkan angka versi ini setiap kali kamu meng-upload index.html baru, supaya HP mengambil versi terbaru.
-const CACHE = 'outlet23-v6';
+const CACHE = 'outlet23-v8';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon.png'];
 
 self.addEventListener('install', e => {

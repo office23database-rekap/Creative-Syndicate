@@ -185,12 +185,14 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
   #app{grid-template-columns:minmax(0,1fr)}
   .side{display:none}
   main{padding:calc(18px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom))}
-  .bnav{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(40,44,90,.15);padding:8px;justify-content:space-around;align-items:center;z-index:5}
-  .bnav .nb{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;min-height:52px;justify-content:center}
+  .bnav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--card);border-radius:22px;box-shadow:0 10px 30px rgba(40,44,90,.15);padding:6px;align-items:center;z-index:5}
+  .bnav .nb{position:relative;width:100%;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;padding:6px 0;min-height:54px;justify-content:center;border-radius:14px}
+  .bnav .nb .lb{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}
+  .bnav .nb svg.i{width:22px;height:22px}
   .bnav .nb[aria-current=true]{background:transparent}
-  .bnav .bdg{position:absolute;top:0;right:4px;min-width:18px;height:18px;font-size:10px;padding:0 5px}
+  .bnav .bdg{position:absolute;top:2px;left:calc(50% + 6px);right:auto;min-width:18px;height:18px;font-size:10px;padding:0 5px}
   .bnav .side-only{display:none}
-  .fab{width:54px;height:54px;border-radius:18px;border:0;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(91,91,246,.4);margin-top:-26px}
+  .fab{justify-self:center;width:52px;height:52px;border-radius:18px;border:0;background:var(--pri);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px rgba(91,91,246,.4);margin-top:-26px}
   .fab svg.i{width:26px;height:26px}
 }
 .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
@@ -799,13 +801,13 @@ $('bOut').addEventListener('click',()=>{call('logout',S.token).catch(()=>{});log
 
 async function refresh(){
   if(S.busy)return;S.busy=true;$('status').textContent='Memuat data…';
-  try{const d=await api('getData');S.me=d.me;S.camps=d.camps;S.staff=d.staff;S.reps=new Map(d.reps.map(r=>[r.id,r]));S.reqs=d.reqs||[];S.ads=d.ads||{cabang:[],tasks:[],reps:[]};S.fitur=d.fitur||[];badges();
+  try{const d=await api('getData');S.me=d.me;S.camps=d.camps;S.staff=d.staff;S.reps=new Map(d.reps.map(r=>[r.id,r]));S.reqs=d.reqs||[];S.ads=d.ads||{cabang:[],tasks:[],reps:[]};if(d.ads&&d.ads.error&&S.me&&S.me.role==='admin')toast('Tugas Cabang belum siap',d.ads.error+' — jalankan setup di Apps Script.');S.fitur=d.fitur||[];badges();
     $('status').textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})+' · otomatis tiap 1 menit';render()}
   catch(e){$('status').textContent=e.message||'Gagal memuat data.'}
   S.busy=false;
 }
 function navItems(){return S.me.role==='admin'
-  ?[['dash','Beranda','home'],['camp','Tugas','list'],['+'],['ads','Tugas Cabang','store'],['req','Request','inbox'],['team','Tim','users',1],['fitur','Fitur','grid',1],['akun','Akun','user']]
+  ?[['dash','Beranda','home'],['camp','Tugas','list'],['ads','Tugas Cabang','store'],['+'],['req','Request','inbox'],['team','Tim','users',1],['fitur','Fitur','grid'],['akun','Akun','user']]
   :[['mine','Tugas','list'],['ads','Tugas Cabang','store'],['ask','Request','send'],['fitur','Fitur','grid'],['akun','Akun','user']]}
 const pendN=()=>S.reqs.filter(q=>q.status==='pending').length;
 const reqUnread=()=>S.reqs.filter(q=>q.status!=='pending'&&!q.dibaca);
@@ -829,13 +831,13 @@ $('toast').addEventListener('click',()=>{$('toast').classList.add('hid');$('bBel
 try{if(ls.get('o23col')==='1')$('app').classList.add('col')}catch(e){}
 $('sTog').addEventListener('click',()=>{const c=$('app').classList.toggle('col');ls.set('o23col',c?'1':'0')});
 async function start(){
-  await refresh();if(!S.me)return;
+  await refresh();if(!S.me){$('lm').textContent=($('status').textContent||'Gagal memuat data.')+' Coba muat ulang, atau hubungi head creative.';return}
   $('login').classList.add('hid');$('app').classList.remove('hid');
   $('tName').textContent=S.me.nama;
   const it=navItems();
   const nbH=([k,l,i,so])=>`<button type="button" class="nb${so?' side-only':''}" data-v="${k}" title="${l}">${ic(i)}<span class="lb">${l}</span>${k==='req'||k==='ask'||k==='mine'||k==='ads'?'<span class="bdg hid"></span>':''}</button>`;
   $('snav').innerHTML=it.filter(x=>x[0]!=='+').map(nbH).join('');
-  $('bnav').innerHTML=it.map(x=>x[0]==='+'?`<button type="button" class="fab" data-v="new" aria-label="Tugas baru">${ic('plus')}</button>`:nbH(x)).join('');
+  $('bnav').innerHTML=it.map(x=>x[0]==='+'?`<button type="button" class="fab" data-v="new" aria-label="Tugas baru">${ic('plus')}</button>`:nbH(x[0]==='ads'?[x[0],'Cabang',x[2],x[3]]:x)).join('');
   badges();
   $('sNew').classList.toggle('hid',S.me.role!=='admin');
   go(it[0][0]);
