@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Outlet 23">
-<script src="config.js"></script>
+<script src="config.js" onerror="this.remove()"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#f4f5fb;--card:#fff;--ink:#1b1d2e;--mut:#7a7f99;--line:#eceef6;--pri:#5b5bf6;--pri2:#7c6cff;--pril:#eeeeff;--navy:#1c1f3a;
@@ -134,7 +134,8 @@ textarea.in{min-height:100px;resize:vertical}
       </svg>
     </div>
     <form id="lf" novalidate>
-      <h1>Masuk</h1>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h1>Masuk</h1>
+        <button class="ib" type="button" id="lRef" aria-label="Muat ulang" title="Muat ulang"><svg class="i"><use href="#i-refresh"/></svg></button></div>
       <p class="mut" style="margin:6px 0 0">Gunakan username dan PIN yang diberikan head creative.</p>
       <div class="field"><label for="lu">Username</label><input id="lu" class="in" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="contoh: arya"></div>
       <div class="field"><label for="lp">PIN</label><input id="lp" class="in" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••••"></div>
@@ -646,7 +647,9 @@ const greet=()=>{const h=new Date().getHours();return h<11?'Selamat pagi,':h<15?
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}};
 
 const API_URL=(window.O23_API||'').trim();
-const call=async(fn,...a)=>{if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL))throw new Error('Link API belum diatur. Isi O23_API di file config.js dengan URL web app Apps Script.');
+const IN_GAS=!!(window.google&&google.script&&google.script.run);
+const call=async(fn,...a)=>{if(IN_GAS)return new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a));
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL))throw new Error('Link API belum diatur. Isi O23_API di file config.js dengan URL web app Apps Script.');
   let r;try{r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,args:a}),redirect:'follow'})}
   catch(e){throw new Error(navigator.onLine===false?'Tidak ada koneksi internet.':'Gagal terhubung ke server. Coba lagi sebentar.')}
   let j;try{j=await r.json()}catch(e){throw new Error('Balasan server tidak terbaca. Pastikan web app di-deploy dengan akses "Siapa saja".')}
@@ -664,6 +667,9 @@ $('lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('lb');b
   try{const r=await call('login',$('lu').value,$('lp').value);S.token=r.token;ls.set('o23t',r.token);$('lp').value='';await start()}
   catch(err){$('lm').textContent=err.message||'Gagal masuk.'}
   b.disabled=false});
+$('lRef').addEventListener('click',async()=>{const b=$('lRef');b.disabled=true;b.style.opacity='.5';
+  try{if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.update().catch(()=>{})))}}catch(e){}
+  location.reload()});
 $('bOut').addEventListener('click',()=>{call('logout',S.token).catch(()=>{});logoutLocal()});
 
 async function refresh(){
@@ -789,7 +795,9 @@ function showCell(cid,k){const c=S.camps.find(x=>x.id===cid);if(!c)return;const 
   let h=`<p style="margin:0">${stPill(x)}</p>`;
   if(!r)h+=`<p class="mut">Belum ada report dari ${esc(s.nama)}.</p>`;
   else{h+=`<div class="nums"><div><b>${fmt(r.konten)}</b>Konten</div><div><b>${fmt(r.desain)}</b>Desain</div><div><b>${fmt(r.video)}</b>Video</div></div>`;
-    const ev=evid(r);h+=`<h3>Bukti</h3><ul class="list">${ev.length?ev.map(e=>{const su=safe(e.u);return `<li><span class="ic pf-${e.p}">${ic(e.p==='drive'?'file':'link')}</span><div class="bd">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}<small class="mut">${PLN[e.p]}</small></div></li>`}).join(''):'<li class="mut">Belum ada bukti.</li>'}</ul>`;
+    const ev=evid(r),lk=ev.filter(e=>e.p!=='drive'),fl=r.files||[];
+    h+=`<h3>Link postingan</h3><ul class="list">${lk.length?lk.map(e=>{const su=safe(e.u);return `<li><span class="ic pf-${e.p}">${ic('link')}</span><div class="bd">${su?`<a href="${esc(su)}" target="_blank" rel="noopener">${esc(e.t)}</a>`:esc(e.t)}<small class="mut">${PLN[e.p]}</small></div></li>`}).join(''):'<li class="mut">Belum ada link postingan.</li>'}</ul>`;
+    h+=`<h3 style="margin-top:12px">File hasil</h3>${fl.length?attLinks(fl):'<p class="mut" style="margin:6px 0">Belum ada file.</p>'}`;
     if(r.catatan)h+=`<h3 style="margin-top:12px">Catatan</h3><p style="margin:6px 0">${esc(r.catatan)}</p>`;
     h+=`<p class="mut" style="font-size:12px">Diperbarui ${esc(new Date(r.diperbarui).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}</p>`}
   modal(c.nama,`${s.nama} · ${s.wilayah} · Deadline ${fdate(c.deadline)}`,h)}
@@ -1099,7 +1107,7 @@ $('mX').addEventListener('click',close);$('modal').addEventListener('click',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 const attC=Att('cA'),attR=Att('aA');
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(!IN_GAS&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(S.token)start().catch(()=>{});
 })();
 </script>
