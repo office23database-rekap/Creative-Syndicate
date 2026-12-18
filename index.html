@@ -448,8 +448,9 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
 .drop.sm2 .ic{grid-row:span 2;width:40px;height:40px}
 </style>
 <section id="v-report" class="hid">
-  <div class="back"><button class="ib" type="button" data-go="mine" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h1>Isi report</h1></div>
+  <div class="back"><button class="ib" type="button" data-go="mine" aria-label="Kembali"><svg class="i"><use href="#i-back"/></svg></button><h1 id="fH">Isi report</h1></div>
   <div class="formcard">
+    <div class="edb hid" id="fEd"></div>
     <div class="tbrief"><div style="display:flex;gap:6px;flex-wrap:wrap" id="fPills"></div><h2 id="fT" style="margin-top:10px;color:#fff;font-size:20px"></h2><p id="fBrief"></p><div id="fAtt"></div></div>
     <form id="f" class="card" novalidate>
       <span class="lab">Status</span>
@@ -576,6 +577,19 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
 .afl .in{min-height:40px;width:auto;flex:1 1 160px;padding:8px 12px}
 .afl .sel{flex:none}
 .abr{padding:0;margin-bottom:10px;overflow:hidden}
+.asrch{position:sticky;top:0;z-index:5;background:var(--bg,#f3f4fa);padding:8px 0 10px;margin-bottom:4px}
+.asq{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line,#e3e5ef);border-radius:16px;padding:0 12px 0 14px;height:50px;color:var(--mut,#7a7f95)}
+.asq:focus-within{border-color:var(--pri);box-shadow:0 0 0 3px var(--pril)}
+.asq input{flex:1;border:0;outline:0;background:none;font:inherit;font-size:16px;color:var(--ink,#1a1c2b);min-width:0;height:100%}
+.asq input::-webkit-search-cancel-button{display:none}
+.asx{border:0;background:var(--pril);color:var(--pri);width:28px;height:28px;border-radius:50%;font-weight:700;cursor:pointer;flex:none}
+.asf{display:flex;gap:6px;margin-top:8px;overflow-x:auto;scrollbar-width:none}
+.asf button{flex:none;border:1.5px solid var(--line,#e3e5ef);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink,#1a1c2b);cursor:pointer}
+.asf button b{color:var(--mut,#7a7f95);margin-left:2px}
+.asf button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.asf button[aria-pressed=true] b{color:#fff;opacity:.85}
+.edl{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:4px 9px;border-radius:999px;background:var(--pril);color:var(--pri);font-size:12px;font-weight:700;white-space:nowrap}
+.ti .rt{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.edb{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1.5px solid #f3d68a;color:#7a5200;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.45}
 .amH{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:16px 18px;text-align:left;font:inherit;color:inherit}
 .amH b{display:block;font-size:16px}.amH small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .amH .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none}
@@ -1132,7 +1146,7 @@ function renderMine(){
   document.querySelectorAll('#mTabs [data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tab));
   const list=S.camps.map(c=>({c,x:cell(c,k)})).filter(({x})=>S.tab==='semua'||(S.tab==='selesai'?x.st==='done':S.tab==='revisi'?x.st==='revisi':x.st!=='done'))
     .sort((a,b)=>(a.x.st==='done')-(b.x.st==='done')||(a.c.deadline||'9999').localeCompare(b.c.deadline||'9999'));
-  $('mine').innerHTML=list.length?list.map(({c,x})=>`<button type="button" class="ti" data-pick="${esc(c.id)}"><span class="ck ${x.st}">${x.st==='done'?ic('check','width:15px;height:15px;stroke-width:3'):''}</span><span class="bd"><b>${isNewTask(c)?'<span class="pill p-late" style="margin-right:6px">Baru</span>':''}${esc(c.nama)}</b><small>${esc(jl(c.jenis))} · ${esc(fdate(c.deadline))}${evid(x.r).length?' · '+evid(x.r).length+' bukti':''}</small></span><span class="rt">${stPill(x)}</span></button>`).join(''):`<div class="empty">${S.tab==='aktif'?'Tidak ada tugas aktif. Mantap!':'Tidak ada tugas di sini.'}</div>`}
+  $('mine').innerHTML=list.length?list.map(({c,x})=>`<button type="button" class="ti" data-pick="${esc(c.id)}"><span class="ck ${x.st}">${x.st==='done'?ic('check','width:15px;height:15px;stroke-width:3'):''}</span><span class="bd"><b>${isNewTask(c)?'<span class="pill p-late" style="margin-right:6px">Baru</span>':''}${esc(c.nama)}</b><small>${esc(jl(c.jenis))} · ${esc(fdate(c.deadline))}${evid(x.r).length?' · '+evid(x.r).length+' bukti':''}</small></span><span class="rt">${stPill(x)}${x.r?`<span class="edl">${ic('edit','width:13px;height:13px')}Edit laporan</span>`:''}</span></button>`).join(''):`<div class="empty">${S.tab==='aktif'?'Tidak ada tugas aktif. Mantap!':'Tidak ada tugas di sini.'}</div>`}
 $('mReq').addEventListener('click',async e=>{const b=e.target.closest('[data-read]');if(!b)return;const cid=b.dataset.open;await markRead();if(cid&&S.camps.some(c=>c.id===cid))openForm(cid);else renderMine()});
 $('mNote').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openForm(b.dataset.open)});
 $('mTabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.tab=b.dataset.t;renderMine()});
@@ -1143,14 +1157,19 @@ function openForm(cid){const c=S.camps.find(x=>x.id===cid);if(!c)return;S.sel=ci
   $('fSt').innerHTML=Object.keys(STL).map(k=>`<label><input type="radio" name="st" value="${k}" ${(r.status||'todo')===k?'checked':''}><span>${STL[k]}</span></label>`).join('');
   $('fK').value=r.konten||'';$('fDs').value=r.desain||'';$('fV').value=r.video||'';$('fL').value=(r.links||[]).join('\n');
   $('fC').value=r.catatan||'';S.ff=(r.files||[]).map(f=>Object.assign({},f));renderFiles();
-  $('fM').textContent='';go('report')}
+  repEditUi(r);$('fM').textContent='';go('report')}
+function repEditUi(r){const ada=!!(r&&r.diperbarui);
+  $('fH').textContent=ada?'Edit report':'Isi report';$('fSave').textContent=ada?'Simpan perubahan':'Simpan report';
+  $('fEd').classList.toggle('hid',!ada);
+  if(ada)$('fEd').innerHTML=`${ic('edit','width:18px;height:18px;flex:none')}<span><b>Laporan ini sudah tersimpan</b> · terakhir ${esc(new Date(r.diperbarui).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}. Semua isian lama sudah terisi di bawah. Ubah yang salah atau tambah bukti revisi, lalu klik <b>Simpan perubahan</b>.</span>`}
 $('mine').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(b)openForm(b.dataset.pick)});
 $('f').addEventListener('submit',async e=>{e.preventDefault();const m=$('fM'),b=$('fSave');
   if(S.ff.some(f=>f.up)){m.className='msg err';m.textContent='Tunggu upload file selesai dulu.';return}
   m.className='msg';b.disabled=true;m.textContent='Menyimpan…';
   try{const st=(document.querySelector('#fSt input:checked')||{}).value||'todo';
     const r=await api('saveReport',{cid:S.sel,status:st,konten:$('fK').value,desain:$('fDs').value,video:$('fV').value,links:$('fL').value,files:S.ff.filter(f=>f.id).map(f=>f.id),catatan:$('fC').value});
-    m.textContent='Report tersimpan.'+(r.dropped>0?` ${r.dropped} link dilewati karena tidak diawali https://`:'');b.disabled=false;await refresh()}
+    m.textContent='Report tersimpan.'+(r.dropped>0?` ${r.dropped} link dilewati karena tidak diawali https://`:'');b.disabled=false;await refresh();
+    {const c=S.camps.find(x=>x.id===S.sel);if(c)repEditUi(rep(c,S.me.username)||{})}}
   catch(err){m.className='msg err';m.textContent=err.message||'Gagal menyimpan.';b.disabled=false}});
 
 /* ---------- lampiran (komponen) ---------- */
@@ -1247,7 +1266,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 
 /* ---------- TUGAS PER CABANG (checklist per cabang) ---------- */
-const A={tid:null,tab:'aktif',f:{staff:'',status:'',q:''},open:{},draft:{},pending:{}};
+const A={tid:null,tab:'aktif',f:{staff:'',status:'',q:''},sq:'',sf:'',open:{},draft:{},pending:{}};
 const JENIS_CB=['Ads','Desain promo','Konten / posting','Pasang materi'];
 const adsD=()=>S.ads||{cabang:[],tasks:[],reps:[]};
 const adsMap=()=>{const m=new Map();adsD().reps.forEach(r=>m.set(r.tid+'__'+r.cabang,r));return m};
@@ -1269,7 +1288,7 @@ const repChip=(x,t)=>{const l=LB(t);return !x.r?'<span class="pill p-todo">Belum
 const jPill=t=>`<span class="pill p-jenis">${ic(jIcon(t),'width:13px;height:13px')}${esc(t.jenis)}</span>`;
 const wajibTxt=t=>[t.wajibLink?'link':'',t.wajibFile?'file bukti':''].filter(Boolean).join(' + ')||'tanpa bukti wajib';
 const adsTask=()=>adsD().tasks.find(t=>t.id===A.tid);
-function openAds(id){A.tid=id;A.open={};A.draft={};A.pending={};A.f={staff:'',status:'',q:''};go('adsDet')}
+function openAds(id){A.tid=id;A.open={};A.draft={};A.pending={};A.f={staff:'',status:'',q:''};A.sq='';A.sf='';go('adsDet')}
 const adsPendingMine=()=>{const m=adsMap();let n=0;adsD().tasks.filter(t=>t.status!=='selesai').forEach(t=>n+=adsSum(adsRows(t,m)).k);return n};
 const adsEditing=()=>(S.view==='adsDet'&&S.me&&S.me.role!=='admin'&&Object.values(A.open).some(Boolean))||(S.view==='adsCab'&&!!A.cabEdit);
 
@@ -1431,13 +1450,17 @@ $('v-adsDet').addEventListener('click',async e=>{
     if(a==='live'){const old=b.innerHTML;b.disabled=true;b.textContent='Menyiapkan…';
       try{const r=await api('openAdsLive',t.id);
         if(r.html){modal('Rekap Live',r.name+' · pratinjau',`<iframe class="pv" id="pvF" title="Pratinjau"></iframe>`,true);$('pvF').srcdoc=r.html}
-        else modal('Rekap Live',r.name,`<p class="mut" style="margin:0 0 14px">Tab ini ada di spreadsheet database dan <b>otomatis terbarui</b> setiap kali staff menyimpan laporan. Buka kapan saja, atau unduh sebagai Excel lewat <b>File → Download → Microsoft Excel</b>.</p><a class="btn pri block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">${ic('file')}Buka Rekap Live di Google Sheets</a>`)}
+        else modal('Rekap Live',r.ssName||'Rekap Live',`<p class="mut" style="margin:0 0 14px">Spreadsheet terpisah dari database, <b>otomatis terbarui</b> setiap kali staff menyimpan laporan. Tab <b>Ringkasan</b> berisi semua tugas; tab <b>${esc(r.name)}</b> berisi detail tugas ini.</p>
+          <div class="dl"><a class="btn pri block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">${ic('file')}Buka tab tugas ini</a>
+          <a class="btn block" href="${esc(safe(r.ssUrl)||'#')}" target="_blank" rel="noopener">Buka Ringkasan semua tugas</a></div>
+          <p class="mut" style="font-size:13px;margin:14px 0 0"><b>Bagikan ke atasan:</b> buka spreadsheet → <b>Bagikan</b> → masukkan email atasan → pilih <b>Pelihat (Viewer)</b> → Kirim. Atasan bisa cek kapan saja tanpa bisa mengubah dan tanpa melihat database.</p>`)}
       catch(err){toast('Gagal',err.message)}b.disabled=false;b.innerHTML=old;return}
     if(a==='toggle'||a==='del'){if(!b.classList.contains('arm')){const old=b.innerHTML;b.classList.add('arm');b.textContent=a==='del'?'Yakin hapus semua laporannya?':t.status==='selesai'?'Yakin buka lagi?':'Yakin tutup? Staff tidak bisa mengubah lagi';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.innerHTML=old}},4000);return}
       b.disabled=true;try{if(a==='del'){await api('deleteAdsTask',t.id);await refresh();go('ads')}else{await api('setAdsTaskStatus',t.id,t.status==='selesai'?'aktif':'selesai');await refresh()}}catch(err){toast('Gagal',err.message);b.disabled=false}return}}
   adsStaffClick(e,t)});
 $('v-adsDet').addEventListener('input',e=>{const el=e.target;
   if(el.id==='adsQ'){A.f.q=el.value;const p=el.selectionStart;renderAdsDet();const n=$('adsQ');n.focus();n.setSelectionRange(p,p);return}
+  if(el.id==='adsSQ'){A.sq=el.value;return adsSFilter()}
   if(el.dataset.k&&A.draft[el.dataset.i])A.draft[el.dataset.i][el.dataset.k]=el.value});
 $('v-adsDet').addEventListener('change',e=>{const el=e.target;
   if(el.id==='adsFs'){A.f.staff=el.value;return renderAdsDet()}
@@ -1452,15 +1475,21 @@ function renderAdsStaff(t){
   A.rows=rows;
   $('adsBody').innerHTML=adsHeadCard(t,o)+(closed?'<div class="empty" style="margin-top:14px">Tugas ini sudah ditutup head creative. Laporan hanya bisa dilihat.</div>':
     `<p class="mut" style="margin:16px 0 10px">Ketuk cabang untuk mengisi. <b>${l.y}</b> wajib ${esc(wajibTxt(t))}. <b>${l.n}</b> wajib alasan.</p>`)+
-    `<div id="adsCards">${rows.map((x,i)=>`<div class="card abr" id="abr${i}"></div>`).join('')}</div>`;
-  rows.forEach((x,i)=>adsCard(i));
+    `<div class="asrch"><label class="asq">${ic('search','width:18px;height:18px;flex:none')}<input id="adsSQ" type="search" placeholder="Cari cabang… contoh: banjar, gejayan" value="${esc(A.sq)}" autocomplete="off" aria-label="Cari cabang"><button type="button" class="asx${A.sq?'':' hid'}" data-sx aria-label="Hapus pencarian">✕</button></label>
+      <div class="asf">${[['','Semua',rows.length],['kosong','Belum lapor',o.k],['sudah',l.y,o.s],['belum',l.n,o.b]].map(([k,n,c])=>`<button type="button" data-sf="${k}" aria-pressed="${A.sf===k}">${esc(n)} <b>${c}</b></button>`).join('')}</div></div>
+    <div id="adsCards">${rows.map((x,i)=>`<div class="card abr" id="abr${i}"></div>`).join('')}</div><div class="empty hid" id="adsNo">Cabang tidak ditemukan.</div>`;
+  rows.forEach((x,i)=>adsCard(i));adsSFilter();
 }
+function adsSFilter(){const q=A.sq.trim().toLowerCase().replace(/\s+/g,' '),rows=A.rows||[];let n=0;
+  rows.forEach((x,i)=>{const el=$('abr'+i);if(!el)return;const st=x.r?x.r.status:'kosong';
+    const ok=(!q||x.c.cabang.toLowerCase().includes(q))&&(!A.sf||st===A.sf);el.classList.toggle('hid',!ok);if(ok)n++});
+  const no=$('adsNo');if(no)no.classList.toggle('hid',n>0||!rows.length);const x=document.querySelector('[data-sx]');if(x)x.classList.toggle('hid',!A.sq)}
 function adsCard(i){
   const el=$('abr'+i),x=A.rows&&A.rows[i],t=adsTask();if(!el||!x||!t)return;
   const closed=t.status==='selesai',r=x.r,open=A.open[i],l=LB(t);
   const d=A.draft[i]||(A.draft[i]={status:r?r.status:'',links:r?r.links.join('\n'):'',catatan:r?r.catatan:'',files:r?r.files.slice():[]});
   const pend=A.pending[i]||[];
-  el.innerHTML=`<button type="button" class="hd" data-tog="${i}"><b>${esc(x.c.cabang)}</b>${repChip(x,t)}${ic(open?'back':'next',open?'transform:rotate(90deg)':'')}</button>`+(!open?'':`<div class="bd">
+  el.innerHTML=`<button type="button" class="hd" data-tog="${i}"><b>${esc(x.c.cabang)}</b>${repChip(x,t)}${r&&!closed&&!open?`<span class="edl">${ic('edit','width:13px;height:13px')}Edit</span>`:''}${ic(open?'back':'next',open?'transform:rotate(90deg)':'')}</button>`+(!open?'':`<div class="bd">
     <span class="lab" style="display:block;margin-top:12px">Status cabang ini</span>
     <div class="aseg"><button type="button" class="y" data-st="sudah" data-i="${i}" aria-pressed="${d.status==='sudah'}" ${closed?'disabled':''}>✓ ${l.y}</button><button type="button" class="n" data-st="belum" data-i="${i}" aria-pressed="${d.status==='belum'}" ${closed?'disabled':''}>✕ ${l.n}</button></div>
     ${d.status==='sudah'?`
@@ -1470,10 +1499,12 @@ function adsCard(i){
         <ul class="flist">${d.files.map((f,j)=>`<li>${ftb(f)}<span class="nm"><a href="${esc(safe(f.url)||'#')}" target="_blank" rel="noopener">${esc(f.name)}</a></span>${closed?'':`<button type="button" class="sm" data-rmo="${j}" data-i="${i}">Hapus</button>`}</li>`).join('')}
           ${pend.map((f,j)=>`<li>${ftb({name:f.name,mime:f.type})}<span class="nm">${esc(f.name)}<small>baru · ${(f.size/1048576).toFixed(1)} MB · terunggah saat disimpan</small></span><button type="button" class="sm" data-rmn="${j}" data-i="${i}">Hapus</button></li>`).join('')}</ul></div>`:''}
     ${d.status?`<div class="field"><label for="aC${i}">${d.status==='belum'?'Alasan belum *':'Catatan (opsional)'}</label><textarea id="aC${i}" class="in" style="min-height:70px" data-k="catatan" data-i="${i}" placeholder="${d.status==='belum'?'contoh: materi belum di-approve, budget belum turun':''}" ${closed?'disabled':''}>${esc(d.catatan)}</textarea></div>`:''}
-    ${closed?'':`<div style="margin-top:18px"><button class="btn pri block" type="button" data-save="${i}" ${d.status?'':'disabled'}>Simpan laporan</button></div><div class="msg" id="aM${i}" role="status"></div>`}
-    ${r?`<small class="mut" style="display:block;margin-top:10px">Terakhir dilaporkan ${esc(fwk(r.diperbarui))} oleh ${esc(sName(r.oleh))}</small>`:''}</div>`);
+    ${closed?'':`<div style="margin-top:18px"><button class="btn pri block" type="button" data-save="${i}" ${d.status?'':'disabled'}>${r?'Simpan perubahan':'Simpan laporan'}</button></div><div class="msg" id="aM${i}" role="status"></div>`}
+    ${r?`<small class="mut" style="display:block;margin-top:10px">Terakhir dilaporkan ${esc(fwk(r.diperbarui))} oleh ${esc(sName(r.oleh))}${closed?'':' · ubah isian lalu Simpan untuk memperbarui'}</small>`:''}</div>`);
 }
 async function adsStaffClick(e,t){
+  const sf=e.target.closest('[data-sf]');if(sf){A.sf=sf.dataset.sf;document.querySelectorAll('[data-sf]').forEach(b=>b.setAttribute('aria-pressed',b===sf));return adsSFilter()}
+  if(e.target.closest('[data-sx]')){A.sq='';const q=$('adsSQ');q.value='';q.focus();return adsSFilter()}
   const g=e.target.closest('[data-tog],[data-st],[data-rmo],[data-rmn],[data-save]');if(!g)return;const i=g.dataset.i||g.dataset.tog||g.dataset.save;
   if(g.dataset.tog!=null){A.open[i]=!A.open[i];return adsCard(i)}
   if(g.dataset.st){A.draft[i].status=g.dataset.st;return adsCard(i)}
