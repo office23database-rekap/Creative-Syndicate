@@ -587,6 +587,7 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
 .asf button{flex:none;border:1.5px solid var(--line,#e3e5ef);background:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:13px;font-weight:600;color:var(--ink,#1a1c2b);cursor:pointer}
 .asf button b{color:var(--mut,#7a7f95);margin-left:2px}
 .asf button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.asf button[aria-pressed=true] b{color:#fff;opacity:.85}
+[data-adme]{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .edl{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:4px 9px;border-radius:999px;background:var(--pril);color:var(--pri);font-size:12px;font-weight:700;white-space:nowrap}
 .ti .rt{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .edb{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1.5px solid #f3d68a;color:#7a5200;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.45}
@@ -1288,9 +1289,9 @@ const repChip=(x,t)=>{const l=LB(t);return !x.r?'<span class="pill p-todo">Belum
 const jPill=t=>`<span class="pill p-jenis">${ic(jIcon(t),'width:13px;height:13px')}${esc(t.jenis)}</span>`;
 const wajibTxt=t=>[t.wajibLink?'link':'',t.wajibFile?'file bukti':''].filter(Boolean).join(' + ')||'tanpa bukti wajib';
 const adsTask=()=>adsD().tasks.find(t=>t.id===A.tid);
-function openAds(id){A.tid=id;A.open={};A.draft={};A.pending={};A.f={staff:'',status:'',q:''};A.sq='';A.sf='';go('adsDet')}
+function openAds(id){A.tid=id;A.open={};A.draft={};A.pending={};A.f={staff:'',status:'',q:''};A.sq='';A.sf='';A.adm=null;go('adsDet')}
 const adsPendingMine=()=>{const m=adsMap();let n=0;adsD().tasks.filter(t=>t.status!=='selesai').forEach(t=>n+=adsSum(adsRows(t,m)).k);return n};
-const adsEditing=()=>(S.view==='adsDet'&&S.me&&S.me.role!=='admin'&&Object.values(A.open).some(Boolean))||(S.view==='adsCab'&&!!A.cabEdit);
+const adsEditing=()=>(S.view==='adsDet'&&S.me&&(A.adm||S.me.role!=='admin'&&Object.values(A.open).some(Boolean)))||(S.view==='adsCab'&&!!A.cabEdit);
 
 /* daftar tugas cabang */
 function renderAds(){
@@ -1333,6 +1334,7 @@ const adsRefs=t=>{const r=(t.referensi||[]).filter(u=>safe(u)),l=t.lampiran||[];
   return `<div class="atts">${r.map(u=>`<a class="att" href="${esc(safe(u))}" target="_blank" rel="noopener"><span class="ft ft-${/drive\.google|docs\.google/i.test(u)?'doc':'file'}">${/drive\.google|docs\.google/i.test(u)?'DRIVE':'LINK'}</span><span>${esc(u.replace(/^https:\/\/(www\.)?/,'').slice(0,46))}</span></a>`).join('')}${l.map(f=>`<a class="att" href="${esc(safe(f.url)||'#')}" target="_blank" rel="noopener">${ftb(f)}<span>${esc(f.name)}</span></a>`).join('')}</div>`};
 
 function renderAdsAdmin(t){
+  if(A.adm)return renderAdsAdmEdit(t);
   const all=adsRows(t),o=adsSum(all),f=A.f,q=f.q.trim().toLowerCase(),l=LB(t);
   const rows=all.filter(x=>(!f.staff||x.c.staff===f.staff)&&(!f.status||(f.status==='kosong'?!x.r:x.r&&x.r.status===f.status))&&(!q||x.c.cabang.toLowerCase().includes(q)));
   const by={};all.forEach(x=>{const g=by[x.c.staff]=by[x.c.staff]||{n:0,s:0,b:0};g.n++;if(x.r)x.r.status==='sudah'?g.s++:g.b++});
@@ -1360,7 +1362,7 @@ function renderAdsAdmin(t){
       <td data-l="${r&&r.files.length?'File bukti':''}">${r?r.files.map(fl=>`<a class="att" href="${esc(safe(fl.url)||'#')}" target="_blank" rel="noopener">${ftb(fl)}<span>${esc(fl.name)}</span></a>`).join(''):''}</td>
       <td data-l="${r&&r.catatan?'Catatan':''}" style="max-width:220px;white-space:pre-wrap">${r?esc(r.catatan):''}</td>
       <td class="mut" style="font-size:12px;white-space:nowrap">${r?esc(fwk(r.diperbarui))+'<br>'+esc(sName(r.oleh)):''}</td>
-      <td>${r?`<button class="sm" type="button" data-reset="${esc(x.c.cabang)}" title="Kosongkan laporan ini">Reset</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="9" class="mut" style="text-align:center;padding:24px">Tidak ada cabang yang cocok.</td></tr>'}
+      <td><div style="display:flex;gap:6px;justify-content:flex-end"><button class="sm" type="button" data-adme="${esc(x.c.cabang)}" title="${r?'Ubah laporan ini':'Isi laporan cabang ini'}">${ic('edit','width:13px;height:13px')}${r?'Edit':'Isi'}</button>${r?`<button class="sm" type="button" data-reset="${esc(x.c.cabang)}" title="Kosongkan laporan ini">Reset</button>`:''}</div></td></tr>`}).join('')||'<tr><td colspan="9" class="mut" style="text-align:center;padding:24px">Tidak ada cabang yang cocok.</td></tr>'}
     </table></div></div></div>`;
 }
 
@@ -1439,6 +1441,8 @@ $('v-ads').addEventListener('click',e=>{const b=e.target.closest('[data-ads],[da
 $('v-adsDet').addEventListener('click',async e=>{
   const t=adsTask();if(!t)return;
   const fs=e.target.closest('[data-fs]');if(fs){A.f.staff=A.f.staff===fs.dataset.fs?'':fs.dataset.fs;renderAdsDet();return}
+  const ae=e.target.closest('[data-adme]');if(ae){A.adm=ae.dataset.adme;A.draft={};A.pending={};return renderAdsDet()}
+  if(e.target.closest('[data-admx]')){A.adm=null;A.draft={};A.pending={};return renderAdsDet()}
   const rs=e.target.closest('[data-reset]');
   if(rs){if(!rs.classList.contains('arm')){rs.classList.add('arm');rs.textContent='Yakin?';setTimeout(()=>{rs.classList.remove('arm');rs.textContent='Reset'},4000);return}
     rs.disabled=true;try{await api('resetAdsReport',t.id,rs.dataset.reset);await refresh()}catch(err){toast('Gagal',err.message)}return}
@@ -1484,9 +1488,18 @@ function adsSFilter(){const q=A.sq.trim().toLowerCase().replace(/\s+/g,' '),rows
   rows.forEach((x,i)=>{const el=$('abr'+i);if(!el)return;const st=x.r?x.r.status:'kosong';
     const ok=(!q||x.c.cabang.toLowerCase().includes(q))&&(!A.sf||st===A.sf);el.classList.toggle('hid',!ok);if(ok)n++});
   const no=$('adsNo');if(no)no.classList.toggle('hid',n>0||!rows.length);const x=document.querySelector('[data-sx]');if(x)x.classList.toggle('hid',!A.sq)}
+function renderAdsAdmEdit(t){
+  const x=adsRows(t).find(z=>z.c.cabang===A.adm);if(!x){A.adm=null;return renderAdsAdmin(t)}
+  A.rows=[x];A.open={0:true};
+  $('adsBody').innerHTML=`<div class="tbrief"><span class="pill">${ic('edit','width:13px;height:13px')}Edit laporan cabang</span>
+      <h2 style="margin-top:10px;color:#fff;font-size:20px">${esc(x.c.cabang)}</h2><p style="margin:8px 0 0">${esc(t.judul)} · wilayah <b>${esc(sName(x.c.staff))}</b></p></div>
+    <p class="mut" style="margin:14px 0 10px">Kamu sedang mengubah laporan milik staff. Perubahan langsung tercatat atas namamu dan ikut ter-update di Rekap Live.</p>
+    <div id="adsCards"><div class="card abr" id="abr0"></div></div>
+    <button class="btn block" type="button" data-admx style="margin-top:12px">Batal, kembali ke rekap</button>`;
+  adsCard(0);window.scrollTo({top:0})}
 function adsCard(i){
   const el=$('abr'+i),x=A.rows&&A.rows[i],t=adsTask();if(!el||!x||!t)return;
-  const closed=t.status==='selesai',r=x.r,open=A.open[i],l=LB(t);
+  const closed=t.status==='selesai'&&!A.adm,r=x.r,open=A.open[i],l=LB(t);
   const d=A.draft[i]||(A.draft[i]={status:r?r.status:'',links:r?r.links.join('\n'):'',catatan:r?r.catatan:'',files:r?r.files.slice():[]});
   const pend=A.pending[i]||[];
   el.innerHTML=`<button type="button" class="hd" data-tog="${i}"><b>${esc(x.c.cabang)}</b>${repChip(x,t)}${r&&!closed&&!open?`<span class="edl">${ic('edit','width:13px;height:13px')}Edit</span>`:''}${ic(open?'back':'next',open?'transform:rotate(90deg)':'')}</button>`+(!open?'':`<div class="bd">
@@ -1506,7 +1519,7 @@ async function adsStaffClick(e,t){
   const sf=e.target.closest('[data-sf]');if(sf){A.sf=sf.dataset.sf;document.querySelectorAll('[data-sf]').forEach(b=>b.setAttribute('aria-pressed',b===sf));return adsSFilter()}
   if(e.target.closest('[data-sx]')){A.sq='';const q=$('adsSQ');q.value='';q.focus();return adsSFilter()}
   const g=e.target.closest('[data-tog],[data-st],[data-rmo],[data-rmn],[data-save]');if(!g)return;const i=g.dataset.i||g.dataset.tog||g.dataset.save;
-  if(g.dataset.tog!=null){A.open[i]=!A.open[i];return adsCard(i)}
+  if(g.dataset.tog!=null){if(A.adm)return;A.open[i]=!A.open[i];return adsCard(i)}
   if(g.dataset.st){A.draft[i].status=g.dataset.st;return adsCard(i)}
   if(g.dataset.rmo!=null){A.draft[i].files.splice(+g.dataset.rmo,1);return adsCard(i)}
   if(g.dataset.rmn!=null){A.pending[i].splice(+g.dataset.rmn,1);return adsCard(i)}
@@ -1522,7 +1535,7 @@ async function adsStaffClick(e,t){
     m.textContent='Menyimpan…';
     const r=await api('saveAdsReport',t.id,x.c.cabang,{status:d.status,links,files:d.status==='sudah'?d.files.map(f=>f.id):[],catatan:d.catatan});
     const reps=adsD().reps.filter(z=>!(z.tid===t.id&&z.cabang===x.c.cabang));reps.push(r);S.ads.reps=reps;
-    A.open={};A.draft={};A.pending={};renderAdsStaff(t);badges();toast('Laporan tersimpan',x.c.cabang)}
+    A.open={};A.draft={};A.pending={};if(A.adm){A.adm=null;await refresh();renderAdsDet()}else renderAdsStaff(t);badges();toast('Laporan tersimpan',x.c.cabang)}
   catch(e2){g.disabled=false;adsCard(i);const mm=$('aM'+i);if(mm){mm.className='msg err';mm.textContent=e2.message||'Gagal menyimpan.'}}
 }
 
