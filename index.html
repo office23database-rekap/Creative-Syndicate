@@ -489,6 +489,7 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
 .rsn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .rsn button{border:1.5px solid var(--line);background:#fafbff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;color:#3a3d55}
 .rsn button:hover{border-color:var(--r);color:var(--r)}
+#rCs button:hover,#rCs button:focus{border-color:var(--pri);color:var(--pri)}
 .p-wait{background:var(--al);color:var(--a)}.p-ok{background:var(--gl);color:var(--g)}.p-no{background:var(--rl);color:var(--r)}
 .btn.red{background:var(--rl);color:var(--r)}
 .rqlay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:start}
@@ -588,6 +589,7 @@ main{padding:calc(24px + env(safe-area-inset-top)) 32px calc(110px + env(safe-ar
 .asf button b{color:var(--mut,#7a7f95);margin-left:2px}
 .asf button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}.asf button[aria-pressed=true] b{color:#fff;opacity:.85}
 [data-adme]{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.anc{display:flex;gap:8px;align-items:flex-start;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff8e6;border:1.5px solid #f3d68a;color:#7a5200;font-weight:500;white-space:pre-wrap}
 .edl{display:inline-flex;align-items:center;gap:4px;margin-left:8px;padding:4px 9px;border-radius:999px;background:var(--pril);color:var(--pri);font-size:12px;font-weight:700;white-space:nowrap}
 .ti .rt{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:4px}
 .edb{display:flex;gap:10px;align-items:flex-start;background:#fff8e6;border:1.5px solid #f3d68a;color:#7a5200;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px;line-height:1.45}
@@ -953,7 +955,7 @@ function rqCard(q,admin){const u=uOf(q.staff),st=RQS[q.status]||RQS.pending;
   return `<div class="card rq${!admin&&q.status!=='pending'&&!q.dibaca?' unread':''}"><div class="hd"><div class="av">${avIn(u)}</div><div style="flex:1"><b>${esc(u.nama||q.staff)}</b><small>${esc(u.wilayah||'')} · diajukan ${ago(q.dibuat)}</small></div><span class="pill ${st[1]}">${st[0]}</span></div>
   <h3>${esc(q.judul)}</h3><div class="meta" style="display:flex;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);align-items:center"><span class="pill p-jenis">${esc(jl(q.jenis))}</span>${ic('cal','width:15px;height:15px')}Usulan: ${esc(fdate(q.deadline))}</div>
   <p class="ds">${esc(q.deskripsi)}</p>${attLinks(q.lampiran)}
-  ${q.status==='approved'?`<div class="ans ok"><b>Disetujui</b> ${ago(q.ditinjau)}${q.catatanAdmin?'<br>Catatan: '+esc(q.catatanAdmin):''}</div>`:''}
+  ${q.status==='approved'?`<div class="ans ok"><b>Disetujui${q.catatanAdmin?' dengan catatan':''}</b> ${ago(q.ditinjau)}${q.catatanAdmin?`<div class="anc">${ic('alert','width:15px;height:15px;flex:none')}<span>${esc(q.catatanAdmin)}</span></div>`:''}</div>`:''}
   ${q.status==='rejected'?`<div class="ans no"><b>Ditolak</b> ${ago(q.ditinjau)}<br>Alasan: ${esc(q.catatanAdmin||'–')}</div>`:''}
   <div class="act">${admin&&q.status==='pending'?`<button class="btn pri" type="button" data-ok="${esc(q.id)}">${ic('check')}Setujui</button><button class="btn red" type="button" data-no="${esc(q.id)}">Tolak</button>`:''}
   ${q.status==='approved'&&q.cid?`<button class="btn" type="button" data-task="${esc(q.cid)}">Lihat tugas</button>`:''}
@@ -974,8 +976,12 @@ $('rqList').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]'),
     <div class="field"><label for="rD">Deadline</label><input id="rD" class="in" type="date" value="${esc(q.deadline)}"></div></div>
     <div class="field"><label for="rB">Brief</label><textarea id="rB" class="in">${esc(q.deskripsi)}</textarea></div>
     ${(q.lampiran||[]).length?`<p class="mut" style="font-size:13px;margin:10px 0 0">${q.lampiran.length} lampiran dari PIC ikut terbawa ke tugas.</p>`:''}
-    <div class="field"><label for="rC">Catatan untuk PIC (opsional)</label><input id="rC" class="in" placeholder="contoh: Mantap, budget maksimal 500rb ya"></div>
+    <div class="field"><label for="rC">Alasan / catatan persetujuan <span class="mut" style="font-weight:500">(opsional)</span></label>
+    <div class="rsn" id="rCs">${['Disetujui, tapi masih menunggu update dari ','Disetujui dengan syarat ','Jalan dulu, budget menyusul','Tunggu konfirmasi pusat sebelum eksekusi','Koordinasi dulu dengan tim terkait'].map(r=>`<button type="button">${esc(r.trim())}${/ $/.test(r)?'…':''}</button>`).join('')}</div>
+    <textarea id="rC" class="in" style="margin-top:8px;min-height:80px" placeholder="contoh: Disetujui, tapi masih menunggu update stok merch dari Iceland. Eksekusi setelah ada konfirmasi."></textarea>
+    <small class="mut">Catatan ini dikirim ke ${esc(sName(q.staff))} dan ikut tampil di brief tugasnya.</small></div>
     <div style="margin-top:18px"><button class="btn pri block" type="button" id="rGo">${ic('check')}Setujui &amp; jadikan tugas</button></div><div class="msg" id="rM"></div>`);
+    $('rCs').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=$('rC'),v=b.textContent.replace(/…$/,' ');t.value=t.value.trim()?t.value.trim()+'. '+v:v;t.focus();t.setSelectionRange(t.value.length,t.value.length)};
     $('rGo').onclick=async()=>{const m=$('rM'),b=$('rGo');b.disabled=true;m.className='msg';m.textContent='Menyimpan…';
       try{await api('reviewRequest',q.id,{action:'approve',nama:$('rN').value,jenis:$('rJ').value,deadline:$('rD').value,brief:$('rB').value,catatan:$('rC').value});close();await refresh();$('status').textContent=`Request disetujui · tugas baru dibuat untuk ${sName(q.staff)}`}
       catch(err){m.className='msg err';m.textContent=err.message;b.disabled=false}}}
@@ -1061,7 +1067,7 @@ function pdfDialog(){
     if(pdfMode!=='tugas'&&!$('pdK').checked&&!$('pdC').checked){m.className='msg err';m.textContent='Pilih isi rekap: tugas kreatif dan/atau tugas per cabang.';b.disabled=false;return}
     try{const r=await api('rekapPdf',{mode:pdfMode,date:$('pdDate').value,month:$('pdMonth').value,cid:pdCid,pic:pp.length===pk.length?'all':pp,isi:{kreatif:$('pdK').checked,cabang:$('pdC').checked},logo:logoUri()});
       m.textContent=`Selesai · ${r.rows} baris data.`;
-      if(r.b64){$('pdOut').innerHTML=`<div class="dl"><a class="btn pri block" href="data:application/pdf;base64,${r.b64}" download="${esc(r.name)}">${ic('pdf')}Download PDF</a><a class="btn block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">Buka di Google Drive</a><small class="mut">${esc(r.name)} · tersimpan di folder Outlet 23 - Bukti tugas › Rekap PDF</small></div>`}
+      if(r.b64){$('pdOut').innerHTML=dlBox(r,'application/pdf','pdf','PDF','Rekap PDF')}
       else if(r.html){const h=r.html;modal('Pratinjau rekap',r.name+' · di aplikasi asli ini menjadi file PDF',`<iframe class="pv" id="pvF" title="Pratinjau rekap"></iframe>`,true);$('pvF').srcdoc=h}}
     catch(err){m.className='msg err';m.textContent=err.message||'Gagal membuat PDF.'}
     b.disabled=false});
@@ -1260,6 +1266,18 @@ $('bPin').addEventListener('click',()=>{modal('Ganti PIN','PIN dipakai untuk mas
     try{await api('changePin',$('p1').value,$('p2').value);m.textContent='PIN berhasil diganti.'}catch(err){m.className='msg err';m.textContent=err.message}})});
 
 /* ---------- modal ---------- */
+/* unduhan: blob (lebih ramah HP daripada data:), plus tombol Bagikan/Simpan bawaan HP */
+const DLF={};
+function dlBox(r,mime,icon,lbl,folder){
+  let url='';try{const bin=atob(r.b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const bl=new Blob([u],{type:mime});url=URL.createObjectURL(bl);DLF.f=new File([bl],r.name,{type:mime})}catch(e){}
+  const share=!!(DLF.f&&navigator.canShare&&(()=>{try{return navigator.canShare({files:[DLF.f]})}catch(e){return false}})());
+  return `<div class="dl"><a class="btn pri block" href="${url||`data:${mime};base64,${r.b64}`}" download="${esc(r.name)}" target="_blank">${ic(icon)}Download ${lbl}</a>
+    ${share?`<button class="btn block" type="button" data-dlshare>${ic('send')}Simpan / kirim lewat HP (Files, WA, Drive…)</button>`:''}
+    <a class="btn block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">Buka di Google Drive</a>
+    <small class="mut">${esc(r.name)} · folder Outlet 23 - Bukti tugas › ${esc(folder)}</small></div>`}
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-dlshare]')||!DLF.f)return;
+  try{await navigator.share({files:[DLF.f],title:DLF.f.name})}catch(err){if(err.name!=='AbortError')toast('Tidak bisa membagikan',err.message)}});
 function modal(t,s,h,wide){$('modal').querySelector('.box').classList.toggle('wide',!!wide);$('mT').textContent=t;$('mS').textContent=s;$('mB').innerHTML=h;$('modal').classList.remove('hid');$('mX').focus()}
 const close=()=>$('modal').classList.add('hid');
 $('mX').addEventListener('click',close);$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
@@ -1420,7 +1438,7 @@ function adsExportDialog(kind){
     try{const r=kind==='pdf'?await api('exportAdsPdf',t.id,flt,$('axP').checked):await api('exportAdsExcel',t.id,flt);
       m.textContent='Selesai.';
       const mime=kind==='pdf'?'application/pdf':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-      if(r.b64)$('axOut').innerHTML=`<div class="dl"><a class="btn pri block" href="data:${mime};base64,${r.b64}" download="${esc(r.name)}">${ic(kind==='pdf'?'pdf':'file')}Download ${kind==='pdf'?'PDF':'Excel'}</a><a class="btn block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">Buka di Google Drive</a><small class="mut">${esc(r.name)} · folder Outlet 23 - Bukti tugas › Rekap Tugas Cabang</small></div>`;
+      if(r.b64)$('axOut').innerHTML=dlBox(r,mime,kind==='pdf'?'pdf':'file',kind==='pdf'?'PDF':'Excel','Rekap Tugas Cabang');
       else if(r.html){modal('Pratinjau',r.name+' · di aplikasi asli ini menjadi file yang bisa diunduh',`<iframe class="pv" id="pvF" title="Pratinjau"></iframe>`,true);$('pvF').srcdoc=r.html}
       else $('axOut').innerHTML=`<div class="dl"><a class="btn pri block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">Buka file di Google Drive</a></div>`}
     catch(e){m.className='msg err';m.textContent=e.message||'Gagal membuat file.'}
