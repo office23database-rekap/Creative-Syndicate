@@ -1322,6 +1322,7 @@ function renderAdsAdmin(t){
   <div class="aact">
     <button class="sm" type="button" data-aa="edit">${ic('edit')}Ubah</button>
     <button class="sm" type="button" data-aa="toggle">${ic(t.status==='selesai'?'refresh':'check')}${t.status==='selesai'?'Buka lagi':'Tutup tugas'}</button>
+    <button class="sm dark" type="button" data-aa="live" style="background:#1f9d57">${ic('refresh')}Rekap Live (Sheet)</button>
     <button class="sm dark" type="button" data-aa="xlsx">${ic('file')}Unduh Excel</button>
     <button class="sm dark" type="button" data-aa="pdf">${ic('pdf')}Unduh PDF + foto</button>
     <button class="sm" type="button" data-aa="wa">${ic('copy')}Salin belum lapor (WA)</button>
@@ -1427,6 +1428,11 @@ $('v-adsDet').addEventListener('click',async e=>{
     if(a==='edit')return adsForm(t);
     if(a==='xlsx'||a==='pdf')return adsExportDialog(a);
     if(a==='wa')return adsWa();
+    if(a==='live'){const old=b.innerHTML;b.disabled=true;b.textContent='Menyiapkan…';
+      try{const r=await api('openAdsLive',t.id);
+        if(r.html){modal('Rekap Live',r.name+' · pratinjau',`<iframe class="pv" id="pvF" title="Pratinjau"></iframe>`,true);$('pvF').srcdoc=r.html}
+        else modal('Rekap Live',r.name,`<p class="mut" style="margin:0 0 14px">Tab ini ada di spreadsheet database dan <b>otomatis terbarui</b> setiap kali staff menyimpan laporan. Buka kapan saja, atau unduh sebagai Excel lewat <b>File → Download → Microsoft Excel</b>.</p><a class="btn pri block" href="${esc(safe(r.url)||'#')}" target="_blank" rel="noopener">${ic('file')}Buka Rekap Live di Google Sheets</a>`)}
+      catch(err){toast('Gagal',err.message)}b.disabled=false;b.innerHTML=old;return}
     if(a==='toggle'||a==='del'){if(!b.classList.contains('arm')){const old=b.innerHTML;b.classList.add('arm');b.textContent=a==='del'?'Yakin hapus semua laporannya?':t.status==='selesai'?'Yakin buka lagi?':'Yakin tutup? Staff tidak bisa mengubah lagi';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.innerHTML=old}},4000);return}
       b.disabled=true;try{if(a==='del'){await api('deleteAdsTask',t.id);await refresh();go('ads')}else{await api('setAdsTaskStatus',t.id,t.status==='selesai'?'aktif':'selesai');await refresh()}}catch(err){toast('Gagal',err.message);b.disabled=false}return}}
   adsStaffClick(e,t)});
